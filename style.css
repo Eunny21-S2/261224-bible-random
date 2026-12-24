@@ -13,7 +13,11 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
+/* 봉투가 화면 아래로 빠질 때 스크롤이 늘어나지 않게 body에서 자른다.
+   html에도 overflow를 지정해야 body의 clip이 화면 전체 스크롤에 적용되지 않는다. */
+html { overflow-y: auto; }
 body {
+  overflow: clip;
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;
@@ -32,7 +36,9 @@ body {
   inset: 0;
   z-index: -1;
   overflow: hidden;
+  pointer-events: none;
   background: var(--forest);
+  --treeline: calc(86px + max(84px, 9vw)); /* 화면 아래에서 숲 윗선까지 */
 }
 
 /* 말씀을 뽑으면 카드 뒤에서 황금빛이 번지고 별이 켜진다. */
@@ -71,6 +77,73 @@ body {
   50% { opacity: 0.35; }
 }
 
+/* 빈 공간의 반짝이. .sky 안이라 카드와 글자, 버튼 뒤에만 그려진다. */
+.sparkles i, .glints i { position: absolute; }
+.sparkles i {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1c.8 7.4 3.2 10.2 11 11-7.8.8-10.2 3.6-11 11-.8-7.4-3.2-10.2-11-11 7.8-.8 10.2-3.6 11-11z' fill='%23D4AF37'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.6;
+  animation: sparkle ease-in-out infinite;
+}
+.sparkles .ivory { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1c.8 7.4 3.2 10.2 11 11-7.8.8-10.2 3.6-11 11-.8-7.4-3.2-10.2-11-11 7.8-.8 10.2-3.6 11-11z' fill='%23FFFDF9'/%3E%3C/svg%3E"); }
+.sparkles .outline { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1c.8 7.4 3.2 10.2 11 11-7.8.8-10.2 3.6-11 11-.8-7.4-3.2-10.2-11-11 7.8-.8 10.2-3.6 11-11z' fill='none' stroke='%23D4AF37' stroke-width='1.6'/%3E%3C/svg%3E"); }
+.sparkles i:nth-child(1) { left: 9%; top: 13.5%; width: 13px; height: 13px; animation-duration: 4.2s; animation-delay: -0s; }
+.sparkles i:nth-child(2) { left: 27%; top: 17%; width: 9px; height: 9px; animation-duration: 3.4s; animation-delay: -1.3s; }
+.sparkles i:nth-child(3) { left: 72%; top: 13%; width: 11px; height: 11px; animation-duration: 5s; animation-delay: -2.1s; }
+.sparkles i:nth-child(4) { left: 93%; top: 20%; width: 10px; height: 10px; animation-duration: 3.8s; animation-delay: -0.6s; }
+.sparkles i:nth-child(5) { left: 41%; top: 14.5%; width: 8px; height: 8px; animation-duration: 4.6s; animation-delay: -2.9s; }
+.sparkles i:nth-child(6) { left: 8%; bottom: calc(var(--treeline) + 86px); width: 12px; height: 12px; animation-duration: 4.4s; animation-delay: -1.7s; }
+.sparkles i:nth-child(7) { left: 24%; bottom: calc(var(--treeline) + 38px); width: 15px; height: 15px; animation-duration: 5.2s; animation-delay: -0.4s; }
+.sparkles i:nth-child(8) { left: 70%; bottom: calc(var(--treeline) + 66px); width: 10px; height: 10px; animation-duration: 3.6s; animation-delay: -2.4s; }
+.sparkles i:nth-child(9) { left: 88%; bottom: calc(var(--treeline) + 30px); width: 13px; height: 13px; animation-duration: 4.8s; animation-delay: -3.1s; }
+.sparkles i:nth-child(10) { left: 60%; bottom: calc(var(--treeline) + 20px); width: 8px; height: 8px; animation-duration: 4s; animation-delay: -1s; }
+.sparkles i:nth-child(11) { left: 4%; top: 34%; width: 14px; height: 14px; animation-duration: 5.4s; animation-delay: -2.6s; }
+.sparkles i:nth-child(12) { left: 17%; top: 47%; width: 18px; height: 18px; animation-duration: 4.9s; animation-delay: -0.9s; }
+.sparkles i:nth-child(13) { left: 13%; top: 62%; width: 10px; height: 10px; animation-duration: 3.9s; animation-delay: -3.3s; }
+.sparkles i:nth-child(14) { left: 82%; top: 33%; width: 12px; height: 12px; animation-duration: 4.3s; animation-delay: -1.5s; }
+.sparkles i:nth-child(15) { left: 95%; top: 44%; width: 16px; height: 16px; animation-duration: 5.6s; animation-delay: -0.2s; }
+.sparkles i:nth-child(16) { left: 85%; top: 60%; width: 11px; height: 11px; animation-duration: 3.7s; animation-delay: -2.8s; }
+@keyframes sparkle {
+  0%, 100% { opacity: 0.12; transform: scale(0.6); }
+  45%, 55% { opacity: 0.9; transform: none; }
+}
+.glints i {
+  border-radius: 50%;
+  background: #d4af37;
+  opacity: 0.5;
+  animation: glint ease-in-out infinite;
+}
+.glints .ivory { background: #fffdf9; }
+.glints i:nth-child(1) { left: 5%; top: 18%; width: 2px; height: 2px; animation-duration: 2.8s; animation-delay: -0.5s; }
+.glints i:nth-child(2) { left: 18%; top: 12.5%; width: 3px; height: 3px; animation-duration: 3.5s; animation-delay: -1.9s; }
+.glints i:nth-child(3) { left: 34%; top: 19%; width: 2px; height: 2px; animation-duration: 2.6s; animation-delay: -0.2s; }
+.glints i:nth-child(4) { left: 52%; top: 12%; width: 2px; height: 2px; animation-duration: 3.2s; animation-delay: -2.2s; }
+.glints i:nth-child(5) { left: 63%; top: 17.5%; width: 3px; height: 3px; animation-duration: 2.9s; animation-delay: -1.1s; }
+.glints i:nth-child(6) { left: 80%; top: 16%; width: 2px; height: 2px; animation-duration: 3.7s; animation-delay: -0.8s; }
+.glints i:nth-child(7) { left: 96%; top: 13%; width: 2px; height: 2px; animation-duration: 2.5s; animation-delay: -1.6s; }
+.glints i:nth-child(8) { left: 87%; top: 22%; width: 2px; height: 2px; animation-duration: 3.1s; animation-delay: -2.7s; }
+.glints i:nth-child(9) { left: 4%; bottom: calc(var(--treeline) + 54px); width: 2px; height: 2px; animation-duration: 2.7s; animation-delay: -1.2s; }
+.glints i:nth-child(10) { left: 15%; bottom: calc(var(--treeline) + 20px); width: 3px; height: 3px; animation-duration: 3.4s; animation-delay: -0.3s; }
+.glints i:nth-child(11) { left: 19%; bottom: calc(var(--treeline) + 98px); width: 2px; height: 2px; animation-duration: 3s; animation-delay: -2.5s; }
+.glints i:nth-child(12) { left: 32%; bottom: calc(var(--treeline) + 66px); width: 2px; height: 2px; animation-duration: 2.6s; animation-delay: -1.8s; }
+.glints i:nth-child(13) { left: 38%; bottom: calc(var(--treeline) + 16px); width: 2px; height: 2px; animation-duration: 3.6s; animation-delay: -0.7s; }
+.glints i:nth-child(14) { left: 66%; bottom: calc(var(--treeline) + 38px); width: 3px; height: 3px; animation-duration: 2.8s; animation-delay: -2.9s; }
+.glints i:nth-child(15) { left: 78%; bottom: calc(var(--treeline) + 94px); width: 2px; height: 2px; animation-duration: 3.3s; animation-delay: -0.1s; }
+.glints i:nth-child(16) { left: 81%; bottom: calc(var(--treeline) + 14px); width: 2px; height: 2px; animation-duration: 2.5s; animation-delay: -1.4s; }
+.glints i:nth-child(17) { left: 95%; bottom: calc(var(--treeline) + 72px); width: 3px; height: 3px; animation-duration: 3.8s; animation-delay: -2s; }
+.glints i:nth-child(18) { left: 92%; bottom: calc(var(--treeline) + 110px); width: 2px; height: 2px; animation-duration: 2.9s; animation-delay: -0.9s; }
+.glints i:nth-child(19) { left: 9%; top: 41%; width: 3px; height: 3px; animation-duration: 3.3s; animation-delay: -2.3s; }
+.glints i:nth-child(20) { left: 22%; top: 36%; width: 2px; height: 2px; animation-duration: 2.7s; animation-delay: -0.6s; }
+.glints i:nth-child(21) { left: 24%; top: 57%; width: 3px; height: 3px; animation-duration: 3.6s; animation-delay: -1.7s; }
+.glints i:nth-child(22) { left: 78%; top: 48%; width: 2px; height: 2px; animation-duration: 2.8s; animation-delay: -2.6s; }
+.glints i:nth-child(23) { left: 90%; top: 53%; width: 3px; height: 3px; animation-duration: 3.2s; animation-delay: -0.4s; }
+.glints i:nth-child(24) { left: 98%; top: 31%; width: 2px; height: 2px; animation-duration: 3.5s; animation-delay: -1.3s; }
+.glints i:nth-child(25) { left: 2%; top: 52%; width: 2px; height: 2px; animation-duration: 3s; animation-delay: -3s; }
+.glints i:nth-child(26) { left: 76%; top: 26%; width: 3px; height: 3px; animation-duration: 2.6s; animation-delay: -1s; }
+@keyframes glint {
+  0%, 100% { opacity: 0.1; }
+  50% { opacity: 0.85; }
+}
+
 .snow i {
   position: absolute;
   top: -24px;
@@ -78,32 +151,44 @@ body {
   animation: fall linear infinite, sway ease-in-out infinite alternate;
 }
 /* 가까운 눈은 크고 빠르게, 먼 눈은 작고 느리게 내린다 */
-.snow i:nth-child(1) { left: 3%; width: 15px; height: 15px; opacity: 0.42; --sway: 26px; animation-duration: 34s, 9s; animation-delay: -6s; }
-.snow i:nth-child(2) { left: 9%; width: 4px; height: 4px; opacity: 0.4; --sway: 14px; animation-duration: 58s, 12s; animation-delay: -40s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
-.snow i:nth-child(3) { left: 13%; width: 9px; height: 9px; opacity: 0.28; --sway: -20px; animation-duration: 50s, 11s; animation-delay: -21s; }
-.snow i:nth-child(4) { left: 18%; width: 3px; height: 3px; opacity: 0.36; --sway: 12px; animation-duration: 66s, 14s; animation-delay: -12s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
-.snow i:nth-child(5) { left: 22%; width: 12px; height: 12px; opacity: 0.36; --sway: 24px; animation-duration: 41s, 10s; animation-delay: -30s; }
-.snow i:nth-child(6) { left: 27%; width: 5px; height: 5px; opacity: 0.34; --sway: -16px; animation-duration: 54s, 12s; animation-delay: -47s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
-.snow i:nth-child(7) { left: 31%; width: 8px; height: 8px; opacity: 0.24; --sway: 18px; animation-duration: 56s, 13s; animation-delay: -9s; }
-.snow i:nth-child(8) { left: 36%; width: 17px; height: 17px; opacity: 0.34; --sway: -28px; animation-duration: 31s, 8s; animation-delay: -19s; }
-.snow i:nth-child(9) { left: 40%; width: 3px; height: 3px; opacity: 0.38; --sway: 12px; animation-duration: 70s, 15s; animation-delay: -55s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
-.snow i:nth-child(10) { left: 45%; width: 10px; height: 10px; opacity: 0.3; --sway: 20px; animation-duration: 47s, 11s; animation-delay: -36s; }
-.snow i:nth-child(11) { left: 49%; width: 4px; height: 4px; opacity: 0.36; --sway: -14px; animation-duration: 60s, 13s; animation-delay: -24s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
-.snow i:nth-child(12) { left: 53%; width: 13px; height: 13px; opacity: 0.36; --sway: -24px; animation-duration: 39s, 9s; animation-delay: -3s; }
-.snow i:nth-child(13) { left: 58%; width: 8px; height: 8px; opacity: 0.24; --sway: 18px; animation-duration: 55s, 12s; animation-delay: -44s; }
-.snow i:nth-child(14) { left: 62%; width: 5px; height: 5px; opacity: 0.32; --sway: 16px; animation-duration: 52s, 11s; animation-delay: -15s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
-.snow i:nth-child(15) { left: 66%; width: 16px; height: 16px; opacity: 0.38; --sway: 28px; animation-duration: 33s, 9s; animation-delay: -26s; }
-.snow i:nth-child(16) { left: 70%; width: 3px; height: 3px; opacity: 0.38; --sway: -12px; animation-duration: 68s, 14s; animation-delay: -33s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
-.snow i:nth-child(17) { left: 74%; width: 9px; height: 9px; opacity: 0.28; --sway: -20px; animation-duration: 49s, 12s; animation-delay: -7s; }
-.snow i:nth-child(18) { left: 78%; width: 12px; height: 12px; opacity: 0.34; --sway: 22px; animation-duration: 42s, 10s; animation-delay: -38s; }
-.snow i:nth-child(19) { left: 82%; width: 4px; height: 4px; opacity: 0.38; --sway: 14px; animation-duration: 61s, 13s; animation-delay: -52s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
-.snow i:nth-child(20) { left: 86%; width: 18px; height: 18px; opacity: 0.32; --sway: -26px; animation-duration: 30s, 8s; animation-delay: -13s; }
-.snow i:nth-child(21) { left: 89%; width: 8px; height: 8px; opacity: 0.24; --sway: 16px; animation-duration: 57s, 12s; animation-delay: -28s; }
-.snow i:nth-child(22) { left: 92%; width: 5px; height: 5px; opacity: 0.34; --sway: -16px; animation-duration: 53s, 11s; animation-delay: -2s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
-.snow i:nth-child(23) { left: 95%; width: 11px; height: 11px; opacity: 0.34; --sway: -22px; animation-duration: 45s, 10s; animation-delay: -35s; }
-.snow i:nth-child(24) { left: 98%; width: 3px; height: 3px; opacity: 0.38; --sway: 10px; animation-duration: 64s, 14s; animation-delay: -20s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
-.snow i:nth-child(25) { left: 34%; width: 6px; height: 6px; opacity: 0.22; --sway: 14px; animation-duration: 63s, 13s; animation-delay: -49s; }
-.snow i:nth-child(26) { left: 60%; width: 7px; height: 7px; opacity: 0.22; --sway: -16px; animation-duration: 59s, 13s; animation-delay: -57s; }
+.snow i:nth-child(1) { left: 3%; width: 18px; height: 18px; opacity: 0.5; --sway: 26px; animation-duration: 23s, 9s; animation-delay: -6s; }
+.snow i:nth-child(2) { left: 9%; width: 4px; height: 4px; opacity: 0.34; --sway: 14px; animation-duration: 52s, 12s; animation-delay: -40s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
+.snow i:nth-child(3) { left: 13%; width: 9px; height: 9px; opacity: 0.28; --sway: -20px; animation-duration: 38s, 11s; animation-delay: -21s; }
+.snow i:nth-child(4) { left: 18%; width: 3px; height: 3px; opacity: 0.31; --sway: 12px; animation-duration: 58s, 14s; animation-delay: -12s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
+.snow i:nth-child(5) { left: 22%; width: 14px; height: 14px; opacity: 0.44; --sway: 24px; animation-duration: 28s, 10s; animation-delay: -30s; }
+.snow i:nth-child(6) { left: 27%; width: 5px; height: 5px; opacity: 0.29; --sway: -16px; animation-duration: 48s, 12s; animation-delay: -47s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
+.snow i:nth-child(7) { left: 31%; width: 8px; height: 8px; opacity: 0.24; --sway: 18px; animation-duration: 43s, 13s; animation-delay: -9s; }
+.snow i:nth-child(8) { left: 36%; width: 20px; height: 20px; opacity: 0.42; --sway: -28px; animation-duration: 21s, 8s; animation-delay: -19s; }
+.snow i:nth-child(9) { left: 40%; width: 3px; height: 3px; opacity: 0.32; --sway: 12px; animation-duration: 62s, 15s; animation-delay: -55s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
+.snow i:nth-child(10) { left: 45%; width: 10px; height: 10px; opacity: 0.3; --sway: 20px; animation-duration: 36s, 11s; animation-delay: -36s; }
+.snow i:nth-child(11) { left: 49%; width: 4px; height: 4px; opacity: 0.31; --sway: -14px; animation-duration: 53s, 13s; animation-delay: -24s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
+.snow i:nth-child(12) { left: 53%; width: 16px; height: 16px; opacity: 0.44; --sway: -24px; animation-duration: 26s, 9s; animation-delay: -3s; }
+.snow i:nth-child(13) { left: 58%; width: 8px; height: 8px; opacity: 0.24; --sway: 18px; animation-duration: 42s, 12s; animation-delay: -44s; }
+.snow i:nth-child(14) { left: 62%; width: 5px; height: 5px; opacity: 0.27; --sway: 16px; animation-duration: 46s, 11s; animation-delay: -15s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
+.snow i:nth-child(15) { left: 66%; width: 19px; height: 19px; opacity: 0.46; --sway: 28px; animation-duration: 22s, 9s; animation-delay: -26s; }
+.snow i:nth-child(16) { left: 70%; width: 3px; height: 3px; opacity: 0.32; --sway: -12px; animation-duration: 60s, 14s; animation-delay: -33s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
+.snow i:nth-child(17) { left: 74%; width: 9px; height: 9px; opacity: 0.28; --sway: -20px; animation-duration: 38s, 12s; animation-delay: -7s; }
+.snow i:nth-child(18) { left: 78%; width: 14px; height: 14px; opacity: 0.42; --sway: 22px; animation-duration: 28s, 10s; animation-delay: -38s; }
+.snow i:nth-child(19) { left: 82%; width: 4px; height: 4px; opacity: 0.32; --sway: 14px; animation-duration: 54s, 13s; animation-delay: -52s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
+.snow i:nth-child(20) { left: 86%; width: 22px; height: 22px; opacity: 0.4; --sway: -26px; animation-duration: 20s, 8s; animation-delay: -13s; }
+.snow i:nth-child(21) { left: 89%; width: 8px; height: 8px; opacity: 0.24; --sway: 16px; animation-duration: 44s, 12s; animation-delay: -28s; }
+.snow i:nth-child(22) { left: 92%; width: 5px; height: 5px; opacity: 0.29; --sway: -16px; animation-duration: 47s, 11s; animation-delay: -2s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
+.snow i:nth-child(23) { left: 95%; width: 11px; height: 11px; opacity: 0.34; --sway: -22px; animation-duration: 35s, 10s; animation-delay: -35s; }
+.snow i:nth-child(24) { left: 98%; width: 3px; height: 3px; opacity: 0.32; --sway: 10px; animation-duration: 57s, 14s; animation-delay: -20s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
+.snow i:nth-child(25) { left: 34%; width: 6px; height: 6px; opacity: 0.19; --sway: 14px; animation-duration: 55s, 13s; animation-delay: -49s; }
+.snow i:nth-child(26) { left: 60%; width: 7px; height: 7px; opacity: 0.22; --sway: -16px; animation-duration: 45s, 13s; animation-delay: -57s; }
+.snow i:nth-child(27) { left: 7%; width: 16px; height: 16px; opacity: 0.44; --sway: 24px; animation-duration: 25s, 9s; animation-delay: -17s; }
+.snow i:nth-child(28) { left: 48%; width: 19px; height: 19px; opacity: 0.42; --sway: -26px; animation-duration: 22s, 8s; animation-delay: -7s; }
+.snow i:nth-child(29) { left: 80%; width: 15px; height: 15px; opacity: 0.46; --sway: 22px; animation-duration: 27s, 10s; animation-delay: -23s; }
+.snow i:nth-child(30) { left: 16%; width: 8px; height: 8px; opacity: 0.28; --sway: -18px; animation-duration: 42s, 12s; animation-delay: -13s; }
+.snow i:nth-child(31) { left: 42%; width: 10px; height: 10px; opacity: 0.32; --sway: 20px; animation-duration: 37s, 11s; animation-delay: -29s; }
+.snow i:nth-child(32) { left: 64%; width: 9px; height: 9px; opacity: 0.28; --sway: -16px; animation-duration: 40s, 12s; animation-delay: -6s; }
+.snow i:nth-child(33) { left: 90%; width: 10px; height: 10px; opacity: 0.32; --sway: 18px; animation-duration: 36s, 11s; animation-delay: -20s; }
+.snow i:nth-child(34) { left: 2%; width: 4px; height: 4px; opacity: 0.34; --sway: 12px; animation-duration: 50s, 13s; animation-delay: -31s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
+.snow i:nth-child(35) { left: 24%; width: 3px; height: 3px; opacity: 0.32; --sway: -12px; animation-duration: 55s, 14s; animation-delay: -9s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
+.snow i:nth-child(36) { left: 52%; width: 5px; height: 5px; opacity: 0.3; --sway: 14px; animation-duration: 47s, 12s; animation-delay: -38s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
+.snow i:nth-child(37) { left: 73%; width: 4px; height: 4px; opacity: 0.34; --sway: -14px; animation-duration: 52s, 13s; animation-delay: -18s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
+.snow i:nth-child(38) { left: 87%; width: 3px; height: 3px; opacity: 0.32; --sway: 12px; animation-duration: 58s, 15s; animation-delay: -44s; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)); }
 @keyframes fall {
   to { translate: 0 calc(100vh + 48px); }
 }
@@ -113,6 +198,7 @@ body {
 }
 
 .header {
+  position: relative;
   padding: calc(20px + env(safe-area-inset-top)) 20px 0;
   text-align: center;
 }
@@ -142,6 +228,29 @@ h1::before, h1::after {
   text-wrap: balance;
 }
 
+.sound {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 4px;
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+.sound svg {
+  display: block;
+  fill: none;
+  stroke: #dccba8;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.6;
+}
+.sound.on svg { opacity: 1; }
+.sound.on .sound-off { display: none; }
+
 .stage {
   flex: 1;
   display: flex;
@@ -160,10 +269,28 @@ h1::before, h1::after {
   letter-spacing: 0.06em;
 }
 
+.deck {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  max-width: 440px;
+}
+/* 봉투 앞면은 카드 높이의 54%, 뒷면은 열린 덮개까지 90% */
+.envelope {
+  position: absolute;
+  bottom: -4px;
+  left: -6px;
+  width: calc(100% + 12px);
+  opacity: 0;
+  pointer-events: none;
+}
+.envelope path { vector-effect: non-scaling-stroke; }
+.envelope-back { z-index: -1; height: 90%; }
+.envelope-front { z-index: 1; height: 54%; }
+
 .card {
   position: relative;
   width: 100%;
-  max-width: 440px;
   min-height: clamp(260px, 40vh, 380px);
   display: flex;
   flex-direction: column;
@@ -296,6 +423,8 @@ button {
 
 /* 버튼 영역 바로 위의 눈 덮인 언덕과 숲. 카드보다 눈에 띄지 않게 흐리게 둔다. */
 .forest {
+  position: relative;
+  z-index: 1; /* 빠져나가는 봉투를 언덕 뒤로 가린다 */
   display: block;
   flex: none;
   width: 100%;
@@ -335,9 +464,10 @@ button {
   h1 { font-size: 2rem; gap: 18px; }
   h1::before, h1::after { width: 15px; height: 15px; }
   .greeting { font-size: 0.9375rem; }
+  .sound { top: 32px; right: 28px; }
   .stage { padding: 48px 32px 24px; }
+  .deck { max-width: 640px; }
   .card {
-    max-width: 640px;
     min-height: clamp(300px, 42vh, 400px);
     padding: 68px 64px 56px;
   }

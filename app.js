@@ -4,9 +4,13 @@ const $ = (id) => document.getElementById(id);
 const card = $('card');
 const textEl = $('text');
 const refEl = $('ref');
+const envelopeBack = document.querySelector('.envelope-back');
+const envelopeFront = document.querySelector('.envelope-front');
+const controlsEl = document.querySelector('.controls');
 const drawBtn = $('draw');
 const copyBtn = $('copy');
 const toastEl = $('toast');
+const soundBtn = $('sound');
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -36,10 +40,45 @@ function render(verse) {
   refEl.hidden = false;
 }
 
-async function play(keyframes, options) {
-  if (reduceMotion.matches || !card.animate) return;
+async function play(el, keyframes, options) {
+  if (reduceMotion.matches || !el.animate) return;
   // 애니메이션이 중단되어도 말씀은 표시되어야 하므로 오류는 무시한다
-  await card.animate(keyframes, options).finished.catch(() => {});
+  await el.animate(keyframes, options).finished.catch(() => {});
+}
+
+// 봉투가 나타나고, 카드가 그 안에서 올라온 뒤, 봉투만 아래로 빠져 언덕 뒤로 들어간다
+function pullFromEnvelope() {
+  // 카드 윗부분만 봉투 입구에 살짝 보이도록 내려 둘 거리
+  const depth = Math.round(card.offsetHeight - envelopeFront.clientHeight + 30);
+  // 봉투 덮개 끝까지 버튼 영역 뒤로 완전히 숨는 거리
+  const exit = Math.ceil(
+    controlsEl.getBoundingClientRect().top - envelopeBack.getBoundingClientRect().top + 8
+  );
+
+  return Promise.all([
+    ...[envelopeBack, envelopeFront].map((el) =>
+      play(
+        el,
+        [
+          { opacity: 0, transform: 'translateY(24px)', easing: 'ease-out' },
+          { opacity: 1, transform: 'none', offset: 0.16 },
+          { opacity: 1, transform: 'none', offset: 0.6, easing: 'cubic-bezier(0.5, 0, 0.85, 0.7)' },
+          { opacity: 1, transform: `translateY(${exit}px)` },
+        ],
+        { duration: 1300 }
+      )
+    ),
+    play(card, [{ opacity: 0 }, { opacity: 1 }], { duration: 100, delay: 200, fill: 'backwards' }),
+    // 내려간 만큼 카드 아래를 잘라서 봉투 밖으로 비치지 않게 한다
+    play(
+      card,
+      [
+        { transform: `translateY(${depth}px)`, clipPath: `inset(-60px -60px ${depth}px)` },
+        { transform: 'none', clipPath: 'inset(-60px -60px 0px)' },
+      ],
+      { duration: 600, delay: 200, fill: 'backwards', easing: 'cubic-bezier(0.3, 0.1, 0.2, 1)' }
+    ),
+  ]);
 }
 
 async function draw() {
@@ -48,12 +87,14 @@ async function draw() {
   if (!next) return;
 
   animating = true;
+  if (!soundMuted()) startSound();
   await play(
+    card,
     [
       { opacity: 1, transform: 'none' },
-      { opacity: 0, transform: 'translateY(-28px) rotate(-1.5deg)' },
+      { opacity: 0, transform: 'translateY(20px)' },
     ],
-    { duration: 220, easing: 'ease-in' }
+    { duration: 200, easing: 'ease-in' }
   );
 
   current = next;
@@ -62,13 +103,8 @@ async function draw() {
   document.body.classList.add('drawn');
   window.scrollTo({ top: 0 });
 
-  await play(
-    [
-      { opacity: 0, transform: 'translateY(56px) rotate(1.5deg)' },
-      { opacity: 1, transform: 'none' },
-    ],
-    { duration: 620, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
-  );
+  playDrawEffect();
+  await pullFromEnvelope();
   animating = false;
 }
 
@@ -103,6 +139,7 @@ async function writeClipboard(text) {
 async function copyVerse() {
   if (!current) return;
   const ok = await writeClipboard(`${current.text}\n- ${refOf(current)} (개역한글)`);
+  if (ok) playCopyEffect();
   showToast(ok ? '말씀을 복사했습니다' : '복사하지 못했습니다. 말씀을 길게 눌러 복사해 주세요');
 }
 
@@ -133,9 +170,211 @@ showToday();
 // 켜 둔 채 자정을 넘겨도 화면을 다시 볼 때 날짜를 맞춘다
 document.addEventListener('visibilitychange', showToday);
 
+/* ---------- 소리: 파일 없이 Web Audio로 합성 ---------- */
+
+// 고요한 밤 거룩한 밤 (F. X. Gruber, 1818). [MIDI 음, 길이], 길이 1 = 8분음표, 한 마디 = 6
+const MELODY = [
+  [67, 1.5], [69, 0.5], [67, 1], [64, 3],
+  [67, 1.5], [69, 0.5], [67, 1], [64, 3],
+  [74, 2], [74, 1], [71, 3],
+  [72, 2], [72, 1], [67, 3],
+  [69, 2], [69, 1], [72, 1.5], [71, 0.5], [69, 1],
+  [67, 1.5], [69, 0.5], [67, 1], [64, 3],
+  [69, 2], [69, 1], [72, 1.5], [71, 0.5], [69, 1],
+  [67, 1.5], [69, 0.5], [67, 1], [64, 3],
+  [74, 2], [74, 1], [77, 1.5], [74, 0.5], [71, 1],
+  [72, 3], [76, 3],
+  [72, 1.5], [67, 0.5], [64, 1], [67, 1.5], [65, 0.5], [62, 1],
+  [60, 6],
+];
+// 반 마디(3)마다의 화음: [낮은음, 가운데음, 높은음]
+const C = [48, 55, 64];
+const F = [53, 60, 69];
+const G = [43, 53, 59];
+const CHORDS = [C, C, C, C, G, G, C, C, F, F, C, C, F, F, C, C, G, G, C, C, C, G, C, C];
+const BEAT = 0.46; // 8분음표 길이(초)
+const LOOP = 78 * BEAT; // 12마디 연주 + 1마디 쉼
+const AHEAD = 1.6; // 미리 예약해 두는 시간(초). 타이머가 느려져도 끊기지 않게 한다
+
+// 한 번 연주할 분량의 음표 목록. beat 순서로 정렬해 둔다
+const SCORE = (() => {
+  const notes = [];
+  let beat = 0;
+  for (const [midi, length] of MELODY) {
+    notes.push({ beat, midi: midi + 12, volume: 0.2, decay: 1 + length * 0.35 });
+    beat += length;
+  }
+  CHORDS.forEach((chord, i) => {
+    chord.forEach((midi, k) => {
+      notes.push({ beat: i * 3 + k, midi: midi + 12, volume: k ? 0.05 : 0.08, decay: 1.8 });
+    });
+  });
+  return notes.sort((a, b) => a.beat - b.beat);
+})();
+
+let audio = null; // createAudio()의 결과. 처음 소리를 켤 때 만든다
+let soundOn = false;
+let musicTimer;
+let nextNote = 0;
+let loopStart = 0;
+
+function createAudio(ctx) {
+  const master = ctx.createGain();
+  master.connect(ctx.destination);
+
+  // 점점 잦아드는 잡음을 울림으로 써서 작은 예배당 같은 잔향을 만든다
+  const impulse = ctx.createBuffer(2, ctx.sampleRate * 2, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = impulse.getChannelData(ch);
+    for (let i = 0; i < data.length; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 3;
+    }
+  }
+  const reverb = ctx.createConvolver();
+  reverb.buffer = impulse;
+  const wet = ctx.createGain();
+  wet.gain.value = 0.35;
+  reverb.connect(wet).connect(master);
+
+  const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const samples = noise.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+
+  return { ctx, master, reverb, noise };
+}
+
+// 오르골 음: 배음 몇 개를 얹고 빠르게 줄어들게 한다
+function bell({ ctx, master, reverb }, time, midi, volume, decay) {
+  const freq = 440 * 2 ** ((midi - 69) / 12);
+  for (const [ratio, level, length] of [[1, 1, 1], [2, 0.22, 0.6], [4.02, 0.1, 0.25]]) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = freq * ratio;
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(volume * level, time + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + decay * length);
+    osc.connect(gain);
+    gain.connect(master);
+    gain.connect(reverb);
+    osc.start(time);
+    osc.stop(time + decay * length + 0.02);
+  }
+}
+
+// 종이가 스치는 소리: 잡음의 음역을 from에서 to로 옮긴다
+function swish({ ctx, master, noise }, time, duration, from, to, volume) {
+  const source = ctx.createBufferSource();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  source.buffer = noise;
+  filter.type = 'bandpass';
+  filter.Q.value = 0.9;
+  filter.frequency.setValueAtTime(from, time);
+  filter.frequency.exponentialRampToValueAtTime(to, time + duration);
+  gain.gain.setValueAtTime(0, time);
+  gain.gain.linearRampToValueAtTime(volume, time + duration * 0.4);
+  gain.gain.linearRampToValueAtTime(0, time + duration);
+  source.connect(filter).connect(gain).connect(master);
+  source.start(time, Math.random() * 0.2);
+  source.stop(time + duration);
+}
+
+function scheduleMusic() {
+  const { ctx } = audio;
+  while (true) {
+    const note = SCORE[nextNote];
+    const time = loopStart + note.beat * BEAT;
+    if (time > ctx.currentTime + AHEAD) return;
+    if (time >= ctx.currentTime) bell(audio, time, note.midi, note.volume, note.decay);
+    nextNote++;
+    if (nextNote === SCORE.length) {
+      nextNote = 0;
+      loopStart += LOOP;
+    }
+  }
+}
+
+function soundMuted() {
+  try {
+    return localStorage.getItem('sound') === 'off';
+  } catch {
+    return false;
+  }
+}
+
+function rememberMuted(muted) {
+  try {
+    localStorage.setItem('sound', muted ? 'off' : 'on');
+  } catch {
+    // 저장이 막힌 브라우저에서는 이번 접속에만 적용된다
+  }
+}
+
+// 브라우저가 자동 재생을 막으므로 반드시 버튼을 누른 순간에 불러야 한다
+function startSound() {
+  if (!window.AudioContext) return;
+  if (!audio) {
+    audio = createAudio(new AudioContext());
+    loopStart = audio.ctx.currentTime + 0.3;
+  }
+  if (audio.ctx.state !== 'running') audio.ctx.resume().catch(() => {});
+  if (soundOn) return;
+  soundOn = true;
+  scheduleMusic();
+  musicTimer = setInterval(scheduleMusic, 400);
+  showSoundState();
+}
+
+function stopSound() {
+  soundOn = false;
+  clearInterval(musicTimer);
+  audio.ctx.suspend(); // 멈춘 자리에서 다시 이어진다
+  showSoundState();
+}
+
+function toggleSound() {
+  if (soundOn) stopSound();
+  else startSound();
+  rememberMuted(!soundOn);
+}
+
+function showSoundState() {
+  soundBtn.classList.toggle('on', soundOn);
+  soundBtn.setAttribute('aria-label', soundOn ? '소리 끄기' : '소리 켜기');
+}
+
+// 봉투 연출(pullFromEnvelope)의 시간에 맞춘 효과음
+function playDrawEffect() {
+  if (!soundOn) return;
+  const t = audio.ctx.currentTime + 0.02;
+  let chime = t;
+  if (!reduceMotion.matches) {
+    swish(audio, t, 0.25, 500, 1300, 0.1); // 봉투가 나타남
+    swish(audio, t + 0.2, 0.6, 1600, 3800, 0.13); // 카드가 올라옴
+    swish(audio, t + 0.85, 0.42, 1400, 350, 0.16); // 봉투가 빠짐
+    chime = t + 0.72;
+  }
+  [79, 84, 88, 91].forEach((midi, i) => bell(audio, chime + i * 0.08, midi, 0.13, 1.4));
+}
+
+function playCopyEffect() {
+  if (!soundOn) return;
+  const t = audio.ctx.currentTime + 0.02;
+  bell(audio, t, 88, 0.12, 0.5);
+  bell(audio, t + 0.09, 91, 0.12, 0.8);
+}
+
+// 다른 앱으로 가거나 화면을 끄면 멈추고, 돌아오면 이어서 연주한다
+document.addEventListener('visibilitychange', () => {
+  if (!soundOn) return;
+  if (document.hidden) audio.ctx.suspend();
+  else audio.ctx.resume().catch(() => {});
+});
+
 async function init() {
   drawBtn.addEventListener('click', draw);
   copyBtn.addEventListener('click', copyVerse);
+  soundBtn.addEventListener('click', toggleSound);
 
   try {
     const res = await fetch('picks.json');

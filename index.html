@@ -16,15 +16,29 @@
   <div class="sky" aria-hidden="true">
     <div class="glow"></div>
     <div class="stars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="snow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="sparkles"><i></i><i class="ivory"></i><i class="outline"></i><i class="ivory"></i><i></i><i class="outline"></i><i></i><i class="ivory"></i><i></i><i class="outline"></i><i class="ivory"></i><i></i><i class="outline"></i><i class="outline"></i><i></i><i class="ivory"></i></div>
+    <div class="glints"><i></i><i class="ivory"></i><i></i><i class="ivory"></i><i></i><i class="ivory"></i><i></i><i class="ivory"></i><i></i><i class="ivory"></i><i></i><i class="ivory"></i><i></i><i class="ivory"></i><i></i><i class="ivory"></i><i></i><i class="ivory"></i><i></i><i class="ivory"></i><i></i><i class="ivory"></i><i></i><i class="ivory"></i><i></i><i class="ivory"></i></div>
+    <div class="snow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </div>
 
   <header class="header">
     <h1 lang="en">Merry Christmas</h1>
     <p class="greeting">함께 모인 이 밤, 따뜻한 평안이 가득하길 바라요.</p>
+    <button type="button" class="sound" id="sound" aria-label="소리 켜기">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>
+        <path class="sound-off" d="M4 3l16 18"/>
+      </svg>
+    </button>
   </header>
 
   <main class="stage">
+    <div class="deck">
+    <!-- 말씀을 뽑을 때만 나타나는 봉투: 뒷면은 카드 뒤, 앞면은 카드 앞에 놓인다 -->
+    <svg class="envelope envelope-back" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#7a202e" stroke="#d4af37" d="M0 40L46 3q4-3 8 0l46 37v60H0z"/>
+      <path fill="#5e1621" d="M0 40h100v60H0z"/>
+    </svg>
     <article class="card" id="card" aria-live="polite" aria-atomic="true">
       <svg class="bow" viewBox="0 0 120 84" aria-hidden="true">
         <defs>
@@ -56,6 +70,11 @@
       <p class="card-ref" id="ref" hidden></p>
       <span class="card-label" id="today" aria-hidden="true"></span>
     </article>
+    <svg class="envelope envelope-front" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#f6eedf" stroke="#d4af37" d="M0 0l46 24q4 2 8 0L100 0v60H0z"/>
+      <path fill="none" stroke="#d4af37" stroke-opacity=".6" d="M0 60l43-35M100 60L57 25"/>
+    </svg>
+    </div>
     <p class="credit">Made by eunny21-s2</p>
   </main>
 
