@@ -192,7 +192,7 @@ const C = [48, 55, 64];
 const F = [53, 60, 69];
 const G = [43, 53, 59];
 const CHORDS = [C, C, C, C, G, G, C, C, F, F, C, C, F, F, C, C, G, G, C, C, C, G, C, C];
-const BEAT = 0.46; // 8분음표 길이(초)
+const BEAT = 0.54; // 8분음표 길이(초)
 const LOOP = 78 * BEAT; // 12마디 연주 + 1마디 쉼
 const AHEAD = 1.6; // 미리 예약해 두는 시간(초). 타이머가 느려져도 끊기지 않게 한다
 
@@ -201,12 +201,12 @@ const SCORE = (() => {
   const notes = [];
   let beat = 0;
   for (const [midi, length] of MELODY) {
-    notes.push({ beat, midi: midi + 12, volume: 0.2, decay: 1 + length * 0.35 });
+    notes.push({ beat, midi, volume: 0.17, decay: 1.4 + length * 0.4 });
     beat += length;
   }
   CHORDS.forEach((chord, i) => {
     chord.forEach((midi, k) => {
-      notes.push({ beat: i * 3 + k, midi: midi + 12, volume: k ? 0.05 : 0.08, decay: 1.8 });
+      notes.push({ beat: i * 3 + k, midi, volume: k ? 0.045 : 0.07, decay: 2.4 });
     });
   });
   return notes.sort((a, b) => a.beat - b.beat);
@@ -243,7 +243,7 @@ function createAudio(ctx) {
   return { ctx, master, reverb, noise };
 }
 
-// 오르골 음: 배음 몇 개를 얹고 빠르게 줄어들게 한다
+// 오르골 음(복사 효과음): 배음 몇 개를 얹고 빠르게 줄어들게 한다
 function bell({ ctx, master, reverb }, time, midi, volume, decay) {
   const freq = 440 * 2 ** ((midi - 69) / 12);
   for (const [ratio, level, length] of [[1, 1, 1], [2, 0.22, 0.6], [4.02, 0.1, 0.25]]) {
@@ -258,6 +258,24 @@ function bell({ ctx, master, reverb }, time, midi, volume, decay) {
     gain.connect(reverb);
     osc.start(time);
     osc.stop(time + decay * length + 0.02);
+  }
+}
+
+// 배경음악 음: 부드럽게 눌리는 건반처럼 둥글게 시작해 천천히 잦아든다
+function warmNote({ ctx, master, reverb }, time, midi, volume, decay) {
+  const freq = 440 * 2 ** ((midi - 69) / 12);
+  for (const [ratio, level, length] of [[1, 1, 1], [2, 0.16, 0.7], [3, 0.04, 0.4]]) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = freq * ratio;
+    gain.gain.setValueAtTime(0, time);
+    gain.gain.linearRampToValueAtTime(volume * level, time + 0.05);
+    gain.gain.setTargetAtTime(0, time + 0.05, (decay * length) / 4);
+    osc.connect(gain);
+    gain.connect(master);
+    gain.connect(reverb);
+    osc.start(time);
+    osc.stop(time + 0.05 + decay * length * 1.5);
   }
 }
 
@@ -300,7 +318,7 @@ function scheduleMusic() {
     const note = SCORE[nextNote];
     const time = loopStart + note.beat * BEAT;
     if (time > ctx.currentTime + AHEAD) return;
-    if (time >= ctx.currentTime) bell(audio, time, note.midi, note.volume, note.decay);
+    if (time >= ctx.currentTime) warmNote(audio, time, note.midi, note.volume, note.decay);
     nextNote++;
     if (nextNote === SCORE.length) {
       nextNote = 0;
