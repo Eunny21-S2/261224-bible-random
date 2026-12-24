@@ -261,6 +261,21 @@ function bell({ ctx, master, reverb }, time, midi, volume, decay) {
   }
 }
 
+// 포근한 음: 배음 없이 천천히 부풀었다가 길게 사라진다
+function softTone({ ctx, master, reverb }, time, midi, volume, length) {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+  gain.gain.setValueAtTime(0, time);
+  gain.gain.linearRampToValueAtTime(volume, time + 0.18);
+  gain.gain.setTargetAtTime(0, time + 0.18, length / 5);
+  osc.connect(gain);
+  gain.connect(master);
+  gain.connect(reverb);
+  osc.start(time);
+  osc.stop(time + 0.18 + length);
+}
+
 // 종이가 스치는 소리: 잡음의 음역을 from에서 to로 옮긴다
 function swish({ ctx, master, noise }, time, duration, from, to, volume) {
   const source = ctx.createBufferSource();
@@ -347,14 +362,15 @@ function showSoundState() {
 function playDrawEffect() {
   if (!soundOn) return;
   const t = audio.ctx.currentTime + 0.02;
-  let chime = t;
+  let tone = t;
   if (!reduceMotion.matches) {
     swish(audio, t, 0.25, 500, 1300, 0.1); // 봉투가 나타남
     swish(audio, t + 0.2, 0.6, 1600, 3800, 0.13); // 카드가 올라옴
-    swish(audio, t + 0.85, 0.42, 1400, 350, 0.16); // 봉투가 빠짐
-    chime = t + 0.72;
+    swish(audio, t + 0.78, 0.55, 700, 220, 0.12); // 봉투가 빠짐
+    tone = t + 0.72;
   }
-  [79, 84, 88, 91].forEach((midi, i) => bell(audio, chime + i * 0.08, midi, 0.13, 1.4));
+  // 솔·도·미 화음이 거의 함께 은은하게 번진다
+  [67, 72, 76].forEach((midi, i) => softTone(audio, tone + i * 0.06, midi, 0.09, 1.8));
 }
 
 function playCopyEffect() {
