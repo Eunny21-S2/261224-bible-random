@@ -23,7 +23,14 @@ function pickNext() {
 }
 
 function render(verse) {
-  textEl.textContent = verse.text;
+  // 문맥 단위(lines)마다 묶어서, 줄이 그 사이에서만 바뀌게 한다
+  textEl.replaceChildren(
+    ...verse.lines.flatMap((line, i) => {
+      const span = document.createElement('span');
+      span.textContent = line;
+      return i ? [' ', span] : [span];
+    })
+  );
   textEl.classList.toggle('long', verse.text.length > LONG_TEXT);
   refEl.textContent = refOf(verse);
   refEl.hidden = false;
@@ -113,6 +120,18 @@ function showLoadError() {
       ? '파일을 직접 열면 말씀을 불러올 수 없습니다. VS Code에서 index.html을 오른쪽 클릭한 뒤 "Open with Live Server"로 열어 주세요.'
       : '말씀을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.';
 }
+
+// 카드 라벨: 접속한 기기의 오늘 날짜 (YY.MM.DD)
+function showToday() {
+  const now = new Date();
+  $('today').textContent = [now.getFullYear() % 100, now.getMonth() + 1, now.getDate()]
+    .map((n) => String(n).padStart(2, '0'))
+    .join('.');
+}
+
+showToday();
+// 켜 둔 채 자정을 넘겨도 화면을 다시 볼 때 날짜를 맞춘다
+document.addEventListener('visibilitychange', showToday);
 
 async function init() {
   drawBtn.addEventListener('click', draw);
