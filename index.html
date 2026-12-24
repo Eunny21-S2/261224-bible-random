@@ -111,10 +111,28 @@
 
   <section class="controls" aria-label="말씀 뽑기 도구">
     <div class="actions">
-      <button type="button" class="btn btn-copy" id="copy" disabled>말씀 복사</button>
+      <button type="button" class="btn btn-sub" id="copy" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></svg>
+        말씀 복사
+      </button>
+      <button type="button" class="btn btn-sub" id="save" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5l4.5 4.5 4.5-4.5M4 16.5v2A2 2 0 0 0 6 20.5h12a2 2 0 0 0 2-2v-2"/></svg>
+        이미지 저장
+      </button>
       <button type="button" class="btn btn-draw" id="draw" disabled>말씀 뽑기</button>
     </div>
   </section>
+
+  <!-- 휴대폰에서 바로 저장할 수 없을 때 만든 이미지를 보여 주는 창 -->
+  <dialog class="preview" id="preview" aria-label="말씀 이미지">
+    <img id="preview-img" alt="">
+    <p id="preview-hint"></p>
+    <div class="preview-actions">
+      <button type="button" class="btn" id="preview-save">저장</button>
+      <button type="button" class="btn" id="preview-share">공유</button>
+      <button type="button" class="btn" id="preview-close">닫기</button>
+    </div>
+  </dialog>
 
   <div class="toast" id="toast" role="status"></div>
 

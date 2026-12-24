@@ -388,7 +388,7 @@ button {
 }
 .actions {
   display: grid;
-  grid-template-columns: 1fr 1.8fr;
+  grid-template-columns: 1fr 1fr 2.1fr;
   gap: 8px;
 }
 .btn {
@@ -407,17 +407,33 @@ button {
   letter-spacing: 0.04em;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 20px rgba(6, 16, 11, 0.32);
 }
-.btn-copy {
+.btn-sub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
   border: 1px solid rgba(212, 175, 55, 0.7);
   background: transparent;
   color: var(--paper);
-  font-size: 1rem;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.btn-sub svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #dccba8;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 :focus-visible { outline: 3px solid #f0d58a; outline-offset: 2px; }
 
 @media (hover: hover) {
-  .btn-copy:hover:not(:disabled) { background: rgba(212, 175, 55, 0.14); }
+  .btn-sub:hover:not(:disabled) { background: rgba(212, 175, 55, 0.14); }
   .btn-draw:hover:not(:disabled) { background: linear-gradient(#ae3a4f, #982c3d 48%, #7d2130); }
 }
 
@@ -434,6 +450,35 @@ button {
 .trees-back { color: #35513f; --snow: #a9bbb0; opacity: 0.4; }
 .trees-front { color: #1f3a2d; --snow: #d5dfd8; opacity: 0.62; }
 .tree-snow { fill: var(--snow); }
+
+.preview {
+  width: min(400px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 14px;
+  border: 1px solid var(--gold);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+}
+.preview::backdrop { background: rgba(6, 16, 11, 0.75); }
+.preview img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 180px);
+  margin: 0 auto;
+  border-radius: 6px;
+}
+.preview p { margin: 12px 0; font-size: 0.875rem; }
+.preview-actions { display: flex; gap: 8px; }
+.preview-actions .btn {
+  flex: 1;
+  min-height: 48px;
+  border: 1px solid var(--champagne);
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.9375rem;
+}
 
 .toast {
   width: max-content;
@@ -479,6 +524,7 @@ button {
   .card-ref { font-size: 1.0625rem; }
   .controls { padding: 14px 32px 28px; }
   .actions { max-width: 640px; margin: 0 auto; }
+  .btn-sub { font-size: 0.875rem; }
 }
 
 /* 높이가 낮은 화면(가로로 든 휴대폰 등)에서는 도구가 본문을 가리지 않게 한다 */
