@@ -1,9 +1,7 @@
-const ALL = '전체';
 const LONG_TEXT = 80; // 이 글자 수를 넘으면 본문 글씨를 조금 줄인다
 
 const $ = (id) => document.getElementById(id);
 const card = $('card');
-const topicEl = $('topic');
 const textEl = $('text');
 const refEl = $('ref');
 const drawBtn = $('draw');
@@ -13,7 +11,6 @@ const toastEl = $('toast');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 let picks = [];
-let topic = ALL;
 let current = null;
 let animating = false;
 let toastTimer;
@@ -21,16 +18,14 @@ let toastTimer;
 const refOf = (v) => `${v.book} ${v.chapter}${v.book === '시편' ? '편' : '장'} ${v.verse}절`;
 
 function pickNext() {
-  const pool = picks.filter((v) => (topic === ALL || v.topic === topic) && v !== current);
+  const pool = picks.filter((v) => v !== current);
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
 function render(verse) {
-  topicEl.textContent = verse.topic;
   textEl.textContent = verse.text;
   textEl.classList.toggle('long', verse.text.length > LONG_TEXT);
   refEl.textContent = refOf(verse);
-  topicEl.hidden = false;
   refEl.hidden = false;
 }
 
@@ -68,13 +63,6 @@ async function draw() {
     { duration: 620, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
   );
   animating = false;
-}
-
-function selectTopic(chip) {
-  topic = chip.dataset.topic;
-  for (const el of $('chips').children) {
-    el.setAttribute('aria-pressed', String(el === chip));
-  }
 }
 
 async function writeClipboard(text) {
@@ -127,10 +115,6 @@ function showLoadError() {
 }
 
 async function init() {
-  $('chips').addEventListener('click', (e) => {
-    const chip = e.target.closest('.chip');
-    if (chip) selectTopic(chip);
-  });
   drawBtn.addEventListener('click', draw);
   copyBtn.addEventListener('click', copyVerse);
 
